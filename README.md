@@ -46,7 +46,7 @@ Declare the types it serves once per assembly:
   `InstantMessagePackFormatter<TWriteBuffer, TReadBuffer>`, and have no `Instance` field.
   Serve them from your own `MessagePackFormatterFactory`.
 * The wire format does not change: 3.x and 4.x read each other's data.
-* Invalid data throws `MessagePackSerializationException` directly; MessagePack 4 does not wrap formatter exceptions.
+* Invalid data throws `MessagePackSerializationException` directly, with any NodaTime exception as the inner exception; MessagePack 4 does not wrap formatter exceptions.
 
 ## Quick Start
 For more information on either MessagePack or NodaTime, please follow the respective links below. 

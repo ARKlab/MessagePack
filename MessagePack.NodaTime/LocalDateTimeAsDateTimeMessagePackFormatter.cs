@@ -3,6 +3,10 @@
 // license information.
 using NodaTime;
 
+// The timestamp and string writes are this library's own wire format, which must not follow
+// the resolver's DateTime or string configuration.
+#pragma warning disable MsgPack104
+
 namespace MessagePack.NodaTime
 {
     public sealed partial class LocalDateTimeAsDateTimeMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, LocalDateTime>

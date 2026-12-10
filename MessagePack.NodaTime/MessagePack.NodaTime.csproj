@@ -11,8 +11,6 @@
 		</PackageReleaseNotes>
 
 		<PackageTags>MessagePack;MsgPack;NodaTime;Serialize;Serialization;Ark;C#;Formatter;Resolver;DateTime;Visual Studio;.NET;Framework</PackageTags>
-		<!-- The timestamp and string writes are this library's own wire format, which must not follow the resolver's DateTime or string configuration. -->
-		<NoWarn>$(NoWarn);MsgPack104</NoWarn>
 	</PropertyGroup>
 	
 	<ItemGroup>

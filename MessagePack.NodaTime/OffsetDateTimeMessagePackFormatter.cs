@@ -3,6 +3,10 @@
 // license information.
 using NodaTime;
 
+// The timestamp and string writes are this library's own wire format, which must not follow
+// the resolver's DateTime or string configuration.
+#pragma warning disable MsgPack104
+
 namespace MessagePack.NodaTime
 {
     public sealed partial class OffsetDateTimeMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, OffsetDateTime>
@@ -25,8 +29,15 @@ namespace MessagePack.NodaTime
                 throw new MessagePackSerializationException("Invalid array count");
 
             var dt = LocalDateTime.FromDateTime(buffer.ReadTimestamp());
-            var off = Offset.FromSeconds(buffer.ReadInt32());
-            value = new OffsetDateTime(dt, off);
+            var seconds = buffer.ReadInt32();
+            try
+            {
+                value = new OffsetDateTime(dt, Offset.FromSeconds(seconds));
+            }
+            catch (ArgumentException ex)
+            {
+                throw new MessagePackSerializationException($"Invalid Offset of {seconds} seconds", ex);
+            }
         }
     }
 }

@@ -19,7 +19,15 @@ namespace MessagePack.NodaTime
 
         public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref Offset value)
         {
-            value = Offset.FromSeconds(buffer.ReadInt32());
+            var seconds = buffer.ReadInt32();
+            try
+            {
+                value = Offset.FromSeconds(seconds);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new MessagePackSerializationException($"Invalid Offset of {seconds} seconds", ex);
+            }
         }
     }
 }

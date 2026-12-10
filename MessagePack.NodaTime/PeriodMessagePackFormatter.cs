@@ -4,6 +4,10 @@
 using NodaTime;
 using NodaTime.Text;
 
+// The timestamp and string writes are this library's own wire format, which must not follow
+// the resolver's DateTime or string configuration.
+#pragma warning disable MsgPack104
+
 namespace MessagePack.NodaTime
 {
     public sealed partial class PeriodAsIsoStringMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, Period?>
@@ -36,8 +40,17 @@ namespace MessagePack.NodaTime
             {
                 null => null,
                 "" => Period.Zero,
-                _ => PeriodPattern.Roundtrip.Parse(s).GetValueOrThrow(),
+                _ => _parse(s),
             };
+        }
+
+        private static Period _parse(string s)
+        {
+            var result = PeriodPattern.Roundtrip.Parse(s);
+            if (!result.Success)
+                throw new MessagePackSerializationException("Invalid ISO Period", result.Exception);
+
+            return result.Value;
         }
     }
 

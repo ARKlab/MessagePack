@@ -21,6 +21,8 @@ namespace MessagePack.NodaTime.Tests
         }
 
         [Test]
+        [Arguments(-9998, 1, 1)]
+        [Arguments(0, 6, 15)]
         [Arguments(1, 1, 1)]
         [Arguments(2024, 2, 29)]
         [Arguments(9999, 12, 31)]

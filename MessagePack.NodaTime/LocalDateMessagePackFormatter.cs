@@ -3,6 +3,10 @@
 // license information.
 using NodaTime;
 
+// The timestamp and string writes are this library's own wire format, which must not follow
+// the resolver's DateTime or string configuration.
+#pragma warning disable MsgPack104
+
 namespace MessagePack.NodaTime
 {
     // Not interoperable: a NodaTime-specific extension type.
@@ -51,10 +55,17 @@ namespace MessagePack.NodaTime
             var v = (span[0] << 24) | (span[1] << 16) | (span[2] << 8) | span[3];
             buffer.Advance(4);
 
-            value = new LocalDate(
-                ((v & _yearMask) >> _calendarDayMonthBits) + 1,
-                ((v & _monthMask) >> _calendarDayBits) + 1,
-                ((v & _dayMask) >> _calendarBits) + 1);
+            try
+            {
+                value = new LocalDate(
+                    ((v & _yearMask) >> _calendarDayMonthBits) + 1,
+                    ((v & _monthMask) >> _calendarDayBits) + 1,
+                    ((v & _dayMask) >> _calendarBits) + 1);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new MessagePackSerializationException("Invalid LocalDate extension", ex);
+            }
         }
     }
 
