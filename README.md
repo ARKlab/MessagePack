@@ -46,6 +46,9 @@ Declare the types it serves once per assembly:
   `InstantMessagePackFormatter<TWriteBuffer, TReadBuffer>`, and have no `Instance` field.
   Serve them from your own `MessagePackFormatterFactory`.
 * The wire format does not change: 3.x and 4.x read each other's data.
+* The 3.x README registered `DynamicEnumAsStringResolver` and `ContractlessStandardResolver` too. To keep that behaviour for your own types, use
+  `MessagePackFormatterFactory.Combine(NodatimeFormatterFactory.Instance, new GenericEnumAsStringFormatterFactory(), MessagePackFormatterFactory.Default).WithContractless()`.
+* .NET 9 is not supported: it would combine MessagePack's .NET 9 build with this package's .NET Standard build, and the formatters are not found.
 * Invalid data throws `MessagePackSerializationException` directly, with any NodaTime exception as the inner exception; MessagePack 4 does not wrap formatter exceptions.
 
 ## Quick Start

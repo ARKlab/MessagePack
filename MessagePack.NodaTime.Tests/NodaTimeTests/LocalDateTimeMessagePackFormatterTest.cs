@@ -58,8 +58,9 @@ namespace MessagePack.NodaTime.Tests
             LocalDateTime ldt = new LocalDateTime(2018, 5, 15, 1, 0, 0).PlusTicks(1);
             var bin = MessagePackSerializer.Serialize(ldt, TestOptions.Options);
 
-            await TestTools.ThrowsInner<MessagePackSerializationException>(() =>
-            (MessagePackSerializer.Deserialize<LocalDate>(bin, TestOptions.Options))).ConfigureAwait(false);
+            await Assert.That(() =>
+            MessagePackSerializer.Deserialize<LocalDate>(bin, TestOptions.Options))
+            .ThrowsExactly<MessagePackSerializationException>().WithMessageContaining("should not contain time part", StringComparison.Ordinal);
         }
 
         [Test]

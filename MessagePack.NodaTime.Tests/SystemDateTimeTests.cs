@@ -1,7 +1,6 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
 // license information. 
-using MessagePack.NodaTime.Tests.Helpers;
 using NodaTime;
 
 namespace MessagePack.NodaTime.Tests
@@ -82,8 +81,9 @@ namespace MessagePack.NodaTime.Tests
         {
             DateTime dt = new DateTime(2000, 1, 1, 0, 0, 1);
 
-            await TestTools.ThrowsInner<MessagePackSerializationException>(() =>
-            (MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(dt, TestOptions.Options), TestOptions.Options))).ConfigureAwait(false);
+            await Assert.That(() =>
+            MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(dt, TestOptions.Options), TestOptions.Options))
+            .ThrowsExactly<MessagePackSerializationException>().WithMessageContaining("should not contain time part", StringComparison.Ordinal);
         }
 
         [Test]
@@ -91,8 +91,9 @@ namespace MessagePack.NodaTime.Tests
         {
             LocalDateTime ldt = new LocalDateTime(2000, 1, 1, 0, 0, 0, 1);
 
-            await TestTools.ThrowsInner<MessagePackSerializationException>(() =>
-            (MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(ldt, TestOptions.Options), TestOptions.Options))).ConfigureAwait(false);
+            await Assert.That(() =>
+            MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(ldt, TestOptions.Options), TestOptions.Options))
+            .ThrowsExactly<MessagePackSerializationException>().WithMessageContaining("should not contain time part", StringComparison.Ordinal);
         }
 
         [Test]
