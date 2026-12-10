@@ -6,7 +6,6 @@ using MessagePack.Formatters;
 using NodaTime;
 using NodaTime.Text;
 
-
 namespace MessagePack.NodaTime
 {
     [ExcludeFormatterFromSourceGeneratedResolver]
