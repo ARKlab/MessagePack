@@ -31,7 +31,6 @@ jobs:
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: | 
-            8.x
             10.x
         global-json-file: global.json
       
@@ -44,10 +43,6 @@ jobs:
     - name: Test .NET 10 with coverage
       id: test-net10
       run: dotnet test --configuration Release --no-build --framework net10.0 --report-trx --coverage --coverage-settings coverage.settings.xml --coverage-output-format cobertura --coverage-output net10.0.cobertura.xml --results-directory TestResults
-
-    - name: Test .NET 8 with coverage
-      if: ${{ !cancelled() && steps.test-net10.outcome != 'skipped' }}
-      run: dotnet test --configuration Release --no-build --framework net8.0 --report-trx --coverage --coverage-settings coverage.settings.xml --coverage-output-format cobertura --coverage-output net8.0.cobertura.xml --results-directory TestResults
 
     - name: Upload test results
       uses: actions/upload-artifact@v7
@@ -117,7 +112,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        framework: [net10.0, net8.0]
+        framework: [net10.0]
     steps:
     - uses: actions/download-artifact@v8
       with:
