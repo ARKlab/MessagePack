@@ -32,8 +32,8 @@ static readonly MessagePackSerializerOptions Options = new MessagePackSerializer
 MessagePack 4 has no global default options, so pass the options to every call:
 `MessagePackSerializer.Serialize(value, Options)`.
 
-If a `[MessagePackObject]` type has NodaTime members, the MessagePack analyzer cannot see the factory.
-Declare the types it serves once per assembly:
+If a `[MessagePackObject]` type has NodaTime members, the MessagePack 4 analyzer (MsgPack101) cannot see the factory.
+Declare the types it serves once per assembly, as the [MessagePack v3 to v4 migration guide](https://github.com/Cysharp/MessagePack-CSharp/blob/master/doc/migrating_v3-v4.md) describes for formatters composed at run time:
 ```csharp
 [assembly: MessagePackKnownType(typeof(NodaTime.Instant))]
 [assembly: MessagePackKnownType(typeof(NodaTime.LocalDate))]
@@ -41,6 +41,7 @@ Declare the types it serves once per assembly:
 ```
 
 ### Upgrading from 3.x
+Read the MessagePack [v4.0.0 release notes](https://github.com/Cysharp/MessagePack-CSharp/releases/tag/v4.0.0) and [v3 to v4 migration guide](https://github.com/Cysharp/MessagePack-CSharp/blob/master/doc/migrating_v3-v4.md) first. For this package:
 * `NodatimeResolver` is replaced by `NodatimeFormatterFactory` (see above).
 * The formatters are now generic over the MessagePack 4 buffers, for example
   `InstantMessagePackFormatter<TWriteBuffer, TReadBuffer>`, and have no `Instance` field.
