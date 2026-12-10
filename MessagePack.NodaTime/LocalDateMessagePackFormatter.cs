@@ -20,6 +20,7 @@ namespace MessagePack.NodaTime
         private const int _calendarDayBits = _calendarBits + _dayBits;
         private const int _calendarDayMonthBits = _calendarDayBits + _monthBits;
 
+        private const int _calendarMask = (1 << _calendarBits) - 1;
         private const int _dayMask = ((1 << _dayBits) - 1) << _calendarBits;
         private const int _monthMask = ((1 << _monthBits) - 1) << _calendarDayBits;
         private const int _yearMask = ((1 << _yearBits) - 1) << _calendarDayMonthBits;
@@ -54,6 +55,9 @@ namespace MessagePack.NodaTime
 
             var v = (span[0] << 24) | (span[1] << 16) | (span[2] << 8) | span[3];
             buffer.Advance(4);
+
+            if ((v & _calendarMask) != 0)
+                throw new MessagePackSerializationException($"Only ISO calendar dates are supported, found calendar tag {v & _calendarMask}");
 
             try
             {

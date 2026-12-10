@@ -43,6 +43,14 @@ namespace MessagePack.NodaTime.Tests
         }
 
         [Test]
+        public async Task RejectsNonIsoCalendarTag()
+        {
+            byte[] bytes = [0xd6, 40, 0x0f, 0xce, 0x23, 0x81]; // 2024-03-15 with calendar tag 1
+
+            await Assert.That(() => MessagePackSerializer.Deserialize<LocalDate>(bytes, _options)).Throws<MessagePackSerializationException>();
+        }
+
+        [Test]
         public async Task RejectsOtherExtensionType()
         {
             byte[] bytes = [0xd6, 41, 0x0f, 0xce, 0x23, 0x80];
