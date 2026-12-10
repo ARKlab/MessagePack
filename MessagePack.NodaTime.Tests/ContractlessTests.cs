@@ -1,19 +1,17 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
 // license information. 
-using MessagePack.Resolvers;
 using NodaTime;
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+
+// These tests use local wall-clock time on purpose.
+#pragma warning disable RS0030
 
 namespace MessagePack.NodaTime.Tests
 {
     public class LDT
     {
-        public LocalDateTime ldt { get; set; }
+        public LocalDateTime Ldt { get; set; }
     }
 
     public class ContractlessTests
@@ -33,11 +31,11 @@ namespace MessagePack.NodaTime.Tests
         [Test]
         public async Task AnonTypeWithClassProperty()
         {
-            var o = new { ldt = LocalDateTime.FromDateTime(DateTime.Now) };
+            var o = new { Ldt = LocalDateTime.FromDateTime(DateTime.Now) };
             var bin = MessagePackSerializer.Serialize(o);
             var res = MessagePackSerializer.Deserialize<LDT>(bin);
 
-            await Assert.That(res.ldt).IsEqualTo(o.ldt);
+            await Assert.That(res.Ldt).IsEqualTo(o.Ldt);
         }
 
         [Test]

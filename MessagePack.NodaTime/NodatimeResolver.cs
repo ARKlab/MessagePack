@@ -3,8 +3,6 @@
 // license information. 
 using MessagePack.Formatters;
 using NodaTime;
-using System;
-using System.Collections.Generic;
 
 namespace MessagePack.NodaTime
 {

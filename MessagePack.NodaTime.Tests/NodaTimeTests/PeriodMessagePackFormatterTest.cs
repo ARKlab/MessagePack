@@ -5,10 +5,11 @@ using MessagePack.Formatters;
 using MessagePack.NodaTime.Tests.Helpers;
 using MessagePack.Resolvers;
 using NodaTime;
-using System;
 using System.Buffers;
-using System.Threading.Tasks;
 using TUnit.Assertions.Enums;
+
+// These tests use local wall-clock time on purpose.
+#pragma warning disable RS0030
 
 namespace MessagePack.NodaTime.Tests
 {

@@ -4,9 +4,6 @@
 using MessagePack.Formatters;
 
 using NodaTime;
-using NodaTime.Text;
-
-using System;
 
 namespace MessagePack.NodaTime
 {

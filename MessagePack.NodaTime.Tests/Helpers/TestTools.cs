@@ -1,8 +1,6 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
 // license information. 
-using System;
-using System.Threading.Tasks;
 
 namespace MessagePack.NodaTime.Tests.Helpers
 {
@@ -15,29 +13,12 @@ namespace MessagePack.NodaTime.Tests.Helpers
 
         public static async Task ThrowsInner<T>(Func<object> testCode) where T : Exception
         {
-            bool found = false;
-            try
-            {
-                testCode.Invoke();
-            }
-            catch(Exception ex)
-            {
-                var currex = ex;
+            var currex = Assert.Throws<Exception>(() => testCode.Invoke());
 
-                while (currex != null)
-                {
-                    if (currex is T)
-                    {
-                        found = true;
-                        break;
-                    }
+            while (currex != null && currex is not T)
+                currex = currex.InnerException;
 
-                    currex = currex.InnerException;
-                }
-            }
-
-            await Assert.That(found).IsTrue().Because($"Exception of type {typeof(T).Name} must be thrown");
-
+            await Assert.That(currex).IsNotNull().Because($"Exception of type {typeof(T).Name} must be thrown");
         }
     }
 }
