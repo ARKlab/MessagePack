@@ -1,11 +1,8 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
 // license information. 
-using MessagePack.Formatters;
 using MessagePack.NodaTime.Tests.Helpers;
-using MessagePack.Resolvers;
 using NodaTime;
-using System.Buffers;
 using TUnit.Assertions.Enums;
 
 // These tests use local wall-clock time on purpose.
@@ -15,17 +12,15 @@ namespace MessagePack.NodaTime.Tests
 {
     public class PeriodMessagePackFormatterTest
     {
+        private static MessagePackSerializerOptions _options(bool useIsoString) => new MessagePackSerializerOptions(
+            MessagePackFormatterFactory.Combine(new PeriodTestFormatterFactory(useIsoString), MessagePackFormatterFactory.Default));
+
         [Test]
         [Arguments(false)]
         [Arguments(true)]
         public async Task NullFollowedByPeriodRoundTrips(bool useIsoString)
         {
-            IMessagePackFormatter<Period?> formatter = useIsoString
-                ? PeriodAsIsoStringMessagePackFormatter.Instance
-                : PeriodAsIntArrayMessagePackFormatter.Instance;
-            var options = MessagePackSerializerOptions.Standard.WithResolver(CompositeResolver.Create(
-                new IMessagePackFormatter[] { formatter },
-                new IFormatterResolver[] { StandardResolver.Instance }));
+            var options = _options(useIsoString);
             Period?[] periods = { null, Period.FromDays(1) };
 
             var bytes = MessagePackSerializer.Serialize(periods, options);
@@ -39,33 +34,28 @@ namespace MessagePack.NodaTime.Tests
         [Arguments(true)]
         public async Task DeserializeAdvancesPastNullAndPeriod(bool useIsoString)
         {
-            IMessagePackFormatter<Period?> formatter = useIsoString
-                ? PeriodAsIsoStringMessagePackFormatter.Instance
-                : PeriodAsIntArrayMessagePackFormatter.Instance;
-            var options = MessagePackSerializerOptions.Standard.WithResolver(CompositeResolver.Create(
-                new IMessagePackFormatter[] { formatter },
-                new IFormatterResolver[] { StandardResolver.Instance }));
+            var options = _options(useIsoString);
             var period = Period.FromDays(1);
-            var buffer = new ArrayBufferWriter<byte>();
-            var writer = new MessagePackWriter(buffer);
-            writer.WriteNil();
-            formatter.Serialize(ref writer, period, options);
-            writer.Flush();
+            var nil = MessagePackSerializer.Serialize<Period?>(null, options);
+            var value = MessagePackSerializer.Serialize<Period?>(period, options);
+            byte[] bytes = [.. nil, .. value];
 
-            var reader = new MessagePackReader(buffer.WrittenMemory);
-            var nullResult = formatter.Deserialize(ref reader, options);
-            var consumedAfterNull = reader.Consumed;
-            var nextType = reader.NextMessagePackType;
-            var periodResult = formatter.Deserialize(ref reader, options);
-            var consumedAfterPeriod = reader.Consumed;
-            var atEnd = reader.End;
+            var (nullResult, consumedAfterNull, periodResult, consumedAfterPeriod) = _readTwo(bytes, options);
 
             await Assert.That(nullResult).IsNull();
             await Assert.That(consumedAfterNull).IsEqualTo(1L);
-            await Assert.That(nextType).IsEqualTo(useIsoString ? MessagePackType.String : MessagePackType.Array);
+            await Assert.That(value[0]).IsEqualTo(useIsoString ? (byte)0xa3 : (byte)0x9a); // fixstr "P1D" or fixarray(10)
             await Assert.That(periodResult).IsEqualTo(period);
-            await Assert.That(consumedAfterPeriod).IsEqualTo((long)buffer.WrittenCount);
-            await Assert.That(atEnd).IsTrue();
+            await Assert.That(consumedAfterPeriod).IsEqualTo((long)bytes.Length);
+        }
+
+        private static (Period? First, long ConsumedAfterFirst, Period? Second, long ConsumedAfterSecond) _readTwo(byte[] bytes, MessagePackSerializerOptions options)
+        {
+            using var reader = new MessagePackReader(bytes);
+            var first = reader.Deserialize<Period?>(options);
+            var consumedAfterFirst = reader.BytesConsumed;
+            var second = reader.Deserialize<Period?>(options);
+            return (first, consumedAfterFirst, second, reader.BytesConsumed);
         }
 
         [Test]
@@ -108,6 +98,25 @@ namespace MessagePack.NodaTime.Tests
                 pp1
             };
             await Assert.That(TestTools.Convert(p)).IsEquivalentTo(p, CollectionOrdering.Matching);
+        }
+    }
+
+    public sealed partial class PeriodTestFormatterFactory(bool useIsoString) : MessagePackFormatterFactory
+    {
+#if NET9_0_OR_GREATER
+        public override object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
+#else
+        public object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
+            where TWriteBuffer : struct, SerializerFoundation.IWriteBuffer
+            where TReadBuffer : struct, SerializerFoundation.IReadBuffer
+#endif
+        {
+            if (type != typeof(Period))
+                return null;
+
+            return useIsoString
+                ? new PeriodAsIsoStringMessagePackFormatter<TWriteBuffer, TReadBuffer>()
+                : new PeriodAsIntArrayMessagePackFormatter<TWriteBuffer, TReadBuffer>();
         }
     }
 }

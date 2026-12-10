@@ -108,9 +108,9 @@ namespace MessagePack.NodaTime.Tests
 
         private static async Task _check<T>(T value, byte[] bytes, T decoded)
         {
-            await Assert.That(MessagePackSerializer.Serialize(value))
+            await Assert.That(MessagePackSerializer.Serialize(value, TestOptions.Options))
                 .IsEquivalentTo(bytes, CollectionOrdering.Matching);
-            await Assert.That(MessagePackSerializer.Deserialize<T>(bytes)).IsEqualTo(decoded);
+            await Assert.That(MessagePackSerializer.Deserialize<T>(bytes, TestOptions.Options)).IsEqualTo(decoded);
         }
     }
 }

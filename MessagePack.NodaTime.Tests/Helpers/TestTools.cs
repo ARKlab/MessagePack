@@ -8,7 +8,7 @@ namespace MessagePack.NodaTime.Tests.Helpers
     {
         public static T Convert<T>(T value)
         {
-            return MessagePackSerializer.Deserialize<T>(MessagePackSerializer.Serialize(value));
+            return MessagePackSerializer.Deserialize<T>(MessagePackSerializer.Serialize(value, TestOptions.Options), TestOptions.Options);
         }
 
         public static async Task ThrowsInner<T>(Func<object> testCode) where T : Exception

@@ -1,24 +1,24 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
-// license information. 
-using MessagePack.Formatters;
+// license information.
 using NodaTime;
 
 namespace MessagePack.NodaTime
 {
-    public sealed class LocalDateTimeAsDateTimeMessagePackFormatter : IMessagePackFormatter<LocalDateTime>
+    public sealed partial class LocalDateTimeAsDateTimeMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, LocalDateTime>
     {
-        public static readonly LocalDateTimeAsDateTimeMessagePackFormatter Instance = new LocalDateTimeAsDateTimeMessagePackFormatter();
-
-        public LocalDateTime Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+        public void Initialize(MessagePackFormatterResolver resolver)
         {
-            var dt = reader.ReadDateTime();
-            return LocalDateTime.FromDateTime(dt);
         }
 
-        public void Serialize(ref MessagePackWriter writer, LocalDateTime value, MessagePackSerializerOptions options)
+        public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, LocalDateTime value)
         {
-            writer.Write(DateTime.SpecifyKind(value.ToDateTimeUnspecified(), DateTimeKind.Utc)); // cast to UTC to permit roundtrip
+            buffer.WriteTimestamp(DateTime.SpecifyKind(value.ToDateTimeUnspecified(), DateTimeKind.Utc)); // cast to UTC to permit roundtrip
+        }
+
+        public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref LocalDateTime value)
+        {
+            value = LocalDateTime.FromDateTime(buffer.ReadTimestamp());
         }
     }
 }
