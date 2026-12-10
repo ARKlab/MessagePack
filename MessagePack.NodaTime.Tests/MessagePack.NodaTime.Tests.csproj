@@ -14,5 +14,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="TUnit" Version="1.90.6" />
+    <!-- CVE-2026-128145: CodeCoverage brings System.Text.Json 10.0.10 on net8.0. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" Condition="'$(TargetFramework)' == 'net8.0'" />
   </ItemGroup>
 </Project>
