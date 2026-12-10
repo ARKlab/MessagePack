@@ -3,10 +3,6 @@
 // license information. 
 using MessagePack.NodaTime.Tests.Helpers;
 using NodaTime;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace MessagePack.NodaTime.Tests
 {
@@ -87,7 +83,7 @@ namespace MessagePack.NodaTime.Tests
             DateTime dt = new DateTime(2000, 1, 1, 0, 0, 1);
 
             await TestTools.ThrowsInner<InvalidOperationException>(() =>
-            (MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(dt))));
+            (MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(dt)))).ConfigureAwait(false);
         }
 
         [Test]
@@ -96,7 +92,7 @@ namespace MessagePack.NodaTime.Tests
             LocalDateTime ldt = new LocalDateTime(2000, 1, 1, 0, 0, 0, 1);
 
             await TestTools.ThrowsInner<InvalidOperationException>(() =>
-            (MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(ldt))));            
+            (MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(ldt)))).ConfigureAwait(false);
         }
 
         [Test]
