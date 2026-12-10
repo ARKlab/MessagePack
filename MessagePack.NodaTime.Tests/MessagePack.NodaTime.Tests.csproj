@@ -15,5 +15,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
     <PackageReference Include="TUnit" Version="1.90.6" />
+    <!-- CVE-2026-128145: TUnit's code coverage extension brings System.Text.Json 10.0.10 on net8.0; remove once it brings 10.0.16 or later. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" Condition="'$(TargetFramework)' == 'net8.0'" />
   </ItemGroup>
 </Project>
