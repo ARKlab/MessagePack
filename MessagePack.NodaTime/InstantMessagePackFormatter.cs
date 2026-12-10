@@ -1,24 +1,28 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
-// license information. 
-using MessagePack.Formatters;
+// license information.
 using NodaTime;
+
+// The timestamp and string writes are this library's own wire format, which must not follow
+// the resolver's DateTime or string configuration.
+#pragma warning disable MsgPack104
 
 namespace MessagePack.NodaTime
 {
-    public sealed class InstantMessagePackFormatter : IMessagePackFormatter<Instant>
+    public sealed partial class InstantMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, Instant>
     {
-        public static readonly InstantMessagePackFormatter Instance = new InstantMessagePackFormatter();
-
-        public Instant Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+        public void Initialize(MessagePackFormatterResolver resolver)
         {
-            var dt = reader.ReadDateTime();
-            return Instant.FromDateTimeUtc(dt);
         }
 
-        public void Serialize(ref MessagePackWriter writer, Instant value, MessagePackSerializerOptions options)
+        public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, Instant value)
         {
-            writer.Write(value.ToDateTimeUtc());
+            buffer.WriteTimestamp(value.ToDateTimeUtc());
+        }
+
+        public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref Instant value)
+        {
+            value = Instant.FromDateTimeUtc(buffer.ReadTimestamp());
         }
     }
 }

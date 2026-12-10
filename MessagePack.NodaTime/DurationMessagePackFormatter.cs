@@ -1,44 +1,41 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
-// license information. 
-using MessagePack.Formatters;
-
+// license information.
 using NodaTime;
 
 namespace MessagePack.NodaTime
 {
-    [ExcludeFormatterFromSourceGeneratedResolver]
-    public sealed class DurationAsNanosecondsMessagePackFormatter : IMessagePackFormatter<Duration>
+    public sealed partial class DurationAsNanosecondsMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, Duration>
     {
-        public static readonly DurationAsNanosecondsMessagePackFormatter Instance = new DurationAsNanosecondsMessagePackFormatter();
-
-        public Duration Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+        public void Initialize(MessagePackFormatterResolver resolver)
         {
-            var s = reader.ReadInt64();
-
-            return Duration.FromNanoseconds(s);
         }
 
-        public void Serialize(ref MessagePackWriter writer, Duration value, MessagePackSerializerOptions options)
+        public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, Duration value)
         {
-            writer.Write(value.ToInt64Nanoseconds());
+            buffer.WriteInt64(value.ToInt64Nanoseconds());
+        }
+
+        public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref Duration value)
+        {
+            value = Duration.FromNanoseconds(buffer.ReadInt64());
         }
     }
 
-    public sealed class DurationAsBclTicksMessagePackFormatter : IMessagePackFormatter<Duration>
+    public sealed partial class DurationAsBclTicksMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, Duration>
     {
-        public static readonly DurationAsBclTicksMessagePackFormatter Instance = new DurationAsBclTicksMessagePackFormatter();
-
-        public Duration Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+        public void Initialize(MessagePackFormatterResolver resolver)
         {
-            var s = reader.ReadInt64();
-
-            return Duration.FromTicks(s);
         }
 
-        public void Serialize(ref MessagePackWriter writer, Duration value, MessagePackSerializerOptions options)
+        public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, Duration value)
         {
-            writer.Write(value.BclCompatibleTicks);
+            buffer.WriteInt64(value.BclCompatibleTicks);
+        }
+
+        public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref Duration value)
+        {
+            value = Duration.FromTicks(buffer.ReadInt64());
         }
     }
 }

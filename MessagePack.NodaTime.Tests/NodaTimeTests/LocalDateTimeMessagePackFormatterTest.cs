@@ -56,10 +56,11 @@ namespace MessagePack.NodaTime.Tests
         public async Task LocalDateTimeToLocalDateWithTimeLoss()
         {
             LocalDateTime ldt = new LocalDateTime(2018, 5, 15, 1, 0, 0).PlusTicks(1);
-            var bin = MessagePackSerializer.Serialize(ldt);
+            var bin = MessagePackSerializer.Serialize(ldt, TestOptions.Options);
 
-            await TestTools.ThrowsInner<InvalidOperationException>(() =>
-            (MessagePackSerializer.Deserialize<LocalDate>(bin))).ConfigureAwait(false);
+            await Assert.That(() =>
+            MessagePackSerializer.Deserialize<LocalDate>(bin, TestOptions.Options))
+            .ThrowsExactly<MessagePackSerializationException>().WithMessageContaining("should not contain time part", StringComparison.Ordinal);
         }
 
         [Test]
@@ -67,7 +68,7 @@ namespace MessagePack.NodaTime.Tests
         {
             //nanosecond accuracy lost in datetime conversion --> ReadMe
             LocalDateTime ldt = new LocalDateTime(2018, 5, 15, 0, 0, 0).PlusNanoseconds(1);
-            var bin = MessagePackSerializer.Serialize(ldt);
+            var bin = MessagePackSerializer.Serialize(ldt, TestOptions.Options);
             var res = TestTools.Convert(ldt);
 
             await Assert.That(res).IsNotEqualTo(ldt);

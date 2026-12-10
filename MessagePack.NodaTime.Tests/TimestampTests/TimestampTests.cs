@@ -12,7 +12,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
         {
             LocalDateTime ldt1 = new LocalDateTime(0001, 01, 01, 00, 00, 00);
 
-            var ts96_1 = MessagePackSerializer.Serialize(ldt1); // timestamp96 (byte[15])
+            var ts96_1 = MessagePackSerializer.Serialize(ldt1, TestOptions.Options); // timestamp96 (byte[15])
             await Assert.That(ts96_1.Length).IsEqualTo(15);
         }
 
@@ -21,7 +21,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
         {
             LocalDateTime ldt2 = new LocalDateTime(9999, 01, 01, 00, 00, 00);
 
-            var ts96_2 = MessagePackSerializer.Serialize(ldt2); // timestamp96 (byte[15])
+            var ts96_2 = MessagePackSerializer.Serialize(ldt2, TestOptions.Options); // timestamp96 (byte[15])
             await Assert.That(ts96_2.Length).IsEqualTo(15);
         }
 
@@ -30,7 +30,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
         {
             LocalDateTime ldt3 = new LocalDateTime(2108, 01, 01, 00, 00, 00);
 
-            var ts64 = MessagePackSerializer.Serialize(ldt3); // timestamp64 (byte[10])
+            var ts64 = MessagePackSerializer.Serialize(ldt3, TestOptions.Options); // timestamp64 (byte[10])
             await Assert.That(ts64.Length).IsEqualTo(10);
         }
 
@@ -39,7 +39,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
         {
             LocalDateTime ldt4 = new LocalDateTime(1971, 01, 01, 22, 45, 56);
 
-            var ts32 = MessagePackSerializer.Serialize(ldt4); // timestamp32 (byte[6])
+            var ts32 = MessagePackSerializer.Serialize(ldt4, TestOptions.Options); // timestamp32 (byte[6])
             await Assert.That(ts32.Length).IsEqualTo(6);
         }
     }
@@ -51,7 +51,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
         {
             LocalDate ld1 = new LocalDate(0001, 01, 01);
 
-            var ts96_1 = MessagePackSerializer.Serialize(ld1); // timestamp96 (byte[15])
+            var ts96_1 = MessagePackSerializer.Serialize(ld1, TestOptions.Options); // timestamp96 (byte[15])
             await Assert.That(ts96_1.Length).IsEqualTo(15);
         }
 
@@ -60,7 +60,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
         {
             LocalDate ld2 = new LocalDate(9999, 01, 01);
 
-            var ts96_2 = MessagePackSerializer.Serialize(ld2); // timestamp96 (byte[15])
+            var ts96_2 = MessagePackSerializer.Serialize(ld2, TestOptions.Options); // timestamp96 (byte[15])
             await Assert.That(ts96_2.Length).IsEqualTo(15);
         }
 
@@ -69,7 +69,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
         {
             LocalDate ld3 = new LocalDate(2108, 01, 01);
 
-            var ts64 = MessagePackSerializer.Serialize(ld3); // timestamp64 (byte[10])
+            var ts64 = MessagePackSerializer.Serialize(ld3, TestOptions.Options); // timestamp64 (byte[10])
             await Assert.That(ts64.Length).IsEqualTo(10);
         }
 
@@ -78,7 +78,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
         {
             LocalDate ld4 = new LocalDate(1971, 01, 01);
 
-            var ts32 = MessagePackSerializer.Serialize(ld4); // timestamp32 (byte[6])
+            var ts32 = MessagePackSerializer.Serialize(ld4, TestOptions.Options); // timestamp32 (byte[6])
             await Assert.That(ts32.Length).IsEqualTo(6);
         }
     }
@@ -91,7 +91,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
             var dt = new DateTime(0001, 01, 01, 00, 00, 00).ToUniversalTime();
             Instant inst1 = Instant.FromDateTimeUtc(dt);
 
-            var ts96_1 = MessagePackSerializer.Serialize(inst1); // timestamp96 (byte[15])
+            var ts96_1 = MessagePackSerializer.Serialize(inst1, TestOptions.Options); // timestamp96 (byte[15])
             await Assert.That(ts96_1.Length).IsEqualTo(15);
         }
 
@@ -101,7 +101,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
             var dt = new DateTime(9999, 01, 01, 00, 00, 00).ToUniversalTime();
             Instant inst2 = Instant.FromDateTimeUtc(dt);
 
-            var ts96_2 = MessagePackSerializer.Serialize(inst2); // timestamp96 (byte[15])
+            var ts96_2 = MessagePackSerializer.Serialize(inst2, TestOptions.Options); // timestamp96 (byte[15])
             await Assert.That(ts96_2.Length).IsEqualTo(15);
         }
 
@@ -111,7 +111,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
             var dt = new DateTime(2108, 01, 01, 00, 00, 00).ToUniversalTime();
             Instant inst3 = Instant.FromDateTimeUtc(dt);
 
-            var ts64 = MessagePackSerializer.Serialize(inst3); // timestamp64 (byte[10])
+            var ts64 = MessagePackSerializer.Serialize(inst3, TestOptions.Options); // timestamp64 (byte[10])
             await Assert.That(ts64.Length).IsEqualTo(10);
         }
 
@@ -121,7 +121,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
             var dt = new DateTime(1971, 01, 01, 00, 00, 00).ToUniversalTime();
             Instant inst4 = Instant.FromDateTimeUtc(dt);
 
-            var ts32 = MessagePackSerializer.Serialize(inst4); // timestamp32 (byte[6])
+            var ts32 = MessagePackSerializer.Serialize(inst4, TestOptions.Options); // timestamp32 (byte[6])
             await Assert.That(ts32.Length).IsEqualTo(6);
         }
     }
@@ -133,7 +133,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
         {
             //only changes to timestamp64 if nanoseconds are 100 or more
             LocalDateTime ld1 = new LocalDateTime(1971, 01, 01, 00, 00, 00, 00).PlusNanoseconds(100);
-            var ts32_64 = MessagePackSerializer.Serialize(ld1); // a = timestamp64 (byte[10])
+            var ts32_64 = MessagePackSerializer.Serialize(ld1, TestOptions.Options); // a = timestamp64 (byte[10])
 
             await Assert.That(ts32_64.Length).IsEqualTo(10);
         }
@@ -144,7 +144,7 @@ namespace MessagePack.NodaTime.Tests.TimestampTests
             //only changes to timestamp64 if nanoseconds are 100 or more
             LocalDateTime ld1 = new LocalDateTime(1971, 01, 01, 00, 00, 00, 00).PlusNanoseconds(99);
 
-            var ts32_64 = MessagePackSerializer.Serialize(ld1); // a != timestamp64 (byte[10])
+            var ts32_64 = MessagePackSerializer.Serialize(ld1, TestOptions.Options); // a != timestamp64 (byte[10])
             await Assert.That(ts32_64.Length).IsEqualTo(6);
         }
     }

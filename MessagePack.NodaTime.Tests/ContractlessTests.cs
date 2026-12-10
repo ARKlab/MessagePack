@@ -20,8 +20,8 @@ namespace MessagePack.NodaTime.Tests
         public async Task AnonType()
         {
             var o = new { Ldt = LocalDateTime.FromDateTime(DateTime.Now) };
-            var bin = MessagePackSerializer.Serialize(o);
-            var res = MessagePackSerializer.Deserialize<object>(bin);
+            var bin = MessagePackSerializer.Serialize(o, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<object>(bin, TestOptions.Options);
 
             var abc = ((IEnumerable)res).Cast<KeyValuePair<object, object>>().First().Value;
 
@@ -32,8 +32,8 @@ namespace MessagePack.NodaTime.Tests
         public async Task AnonTypeWithClassProperty()
         {
             var o = new { Ldt = LocalDateTime.FromDateTime(DateTime.Now) };
-            var bin = MessagePackSerializer.Serialize(o);
-            var res = MessagePackSerializer.Deserialize<LDT>(bin);
+            var bin = MessagePackSerializer.Serialize(o, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<LDT>(bin, TestOptions.Options);
 
             await Assert.That(res.Ldt).IsEqualTo(o.Ldt);
         }
@@ -43,8 +43,8 @@ namespace MessagePack.NodaTime.Tests
         public async Task ObjectToDynamic()
         {
             object o = new ZonedDateTime();
-            var bin = MessagePackSerializer.Serialize(o);
-            var res = MessagePackSerializer.Deserialize<dynamic>(bin);
+            var bin = MessagePackSerializer.Serialize(o, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<dynamic>(bin, TestOptions.Options);
 
             await Assert.That((object)res).IsEqualTo(o);
         }
@@ -53,8 +53,8 @@ namespace MessagePack.NodaTime.Tests
         public async Task ObjectToLDT()
         {
             object o = new LocalDateTime();
-            var bin = MessagePackSerializer.Serialize(o);
-            var res = MessagePackSerializer.Deserialize<LocalDateTime>(bin);
+            var bin = MessagePackSerializer.Serialize(o, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<LocalDateTime>(bin, TestOptions.Options);
 
             await Assert.That((object)res).IsEqualTo(o);
         }
@@ -63,8 +63,8 @@ namespace MessagePack.NodaTime.Tests
         public async Task ObjectToInstant()
         {
             object o = new Instant();
-            var bin = MessagePackSerializer.Serialize(o);
-            var res = MessagePackSerializer.Deserialize<Instant>(bin);
+            var bin = MessagePackSerializer.Serialize(o, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<Instant>(bin, TestOptions.Options);
 
             await Assert.That((object)res).IsEqualTo(o);
         }
@@ -73,8 +73,8 @@ namespace MessagePack.NodaTime.Tests
         public async Task DynamicToLDT()
         {
             dynamic d = new LocalDate();
-            var bin = MessagePackSerializer.Serialize(d);
-            var res = MessagePackSerializer.Deserialize<LocalDate>(bin);
+            var bin = MessagePackSerializer.Serialize(d, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<LocalDate>(bin, TestOptions.Options);
             await Assert.That((object)res).IsEqualTo((object)d);
         }
 
@@ -83,8 +83,8 @@ namespace MessagePack.NodaTime.Tests
         public async Task ZonedDTToDynamic()
         {
             var d = new ZonedDateTime();
-            var bin = MessagePackSerializer.Serialize(d);
-            var res = MessagePackSerializer.Deserialize<dynamic>(bin);
+            var bin = MessagePackSerializer.Serialize(d, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<dynamic>(bin, TestOptions.Options);
 
             await Assert.That((object)res).IsEqualTo(d);
         }
@@ -93,8 +93,8 @@ namespace MessagePack.NodaTime.Tests
         public async Task ObjectWithNonGeneric()
         {
             object o = new LocalDateTime();
-            var bin = MessagePackSerializer.Serialize(o.GetType(), o);
-            var res = MessagePackSerializer.Deserialize(o.GetType(), bin);
+            var bin = MessagePackSerializer.Serialize(o.GetType(), o, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize(o.GetType(), bin, TestOptions.Options);
 
             await Assert.That(res).IsEqualTo(o);
         }

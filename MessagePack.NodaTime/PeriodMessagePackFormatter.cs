@@ -1,105 +1,113 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
-// license information. 
-using MessagePack.Formatters;
-
+// license information.
 using NodaTime;
 using NodaTime.Text;
 
+// The timestamp and string writes are this library's own wire format, which must not follow
+// the resolver's DateTime or string configuration.
+#pragma warning disable MsgPack104
+
 namespace MessagePack.NodaTime
 {
-    [ExcludeFormatterFromSourceGeneratedResolver]
-    public sealed class PeriodAsIsoStringMessagePackFormatter : IMessagePackFormatter<Period?>
+    public sealed partial class PeriodAsIsoStringMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, Period?>
     {
-        public static readonly PeriodAsIsoStringMessagePackFormatter Instance = new PeriodAsIsoStringMessagePackFormatter();
-
-        public Period? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+        public void Initialize(MessagePackFormatterResolver resolver)
         {
-            if (reader.TryReadNil())
-            {
-                return null;
-            }
-
-            var s = reader.ReadString();
-            if (s == null) 
-                return null;
-            if (s.Length == 0)
-                return Period.Zero;
-
-            return PeriodPattern.Roundtrip.Parse(s).GetValueOrThrow();
         }
 
-        public void Serialize(ref MessagePackWriter writer, Period? value, MessagePackSerializerOptions options)
+        public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, Period? value)
         {
             if (value == null)
             {
-                writer.WriteNil();
+                buffer.WriteNil();
                 return;
             }
 
-            writer.Write(PeriodPattern.Roundtrip.Format(value));
+            buffer.WriteString(PeriodPattern.Roundtrip.Format(value));
+        }
+
+        public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref Period? value)
+        {
+            if (buffer.TryReadNil())
+            {
+                value = null;
+                return;
+            }
+
+            var s = buffer.ReadString();
+            value = s switch
+            {
+                null => null,
+                "" => Period.Zero,
+                _ => _parse(s),
+            };
+        }
+
+        private static Period _parse(string s)
+        {
+            var result = PeriodPattern.Roundtrip.Parse(s);
+            if (!result.Success)
+                throw new MessagePackSerializationException("Invalid ISO Period", result.Exception);
+
+            return result.Value;
         }
     }
 
-    public sealed class PeriodAsIntArrayMessagePackFormatter : IMessagePackFormatter<Period?>
+    public sealed partial class PeriodAsIntArrayMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, Period?>
     {
-        public static readonly PeriodAsIntArrayMessagePackFormatter Instance = new PeriodAsIntArrayMessagePackFormatter();
-
-        public Period? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+        public void Initialize(MessagePackFormatterResolver resolver)
         {
-            if (reader.TryReadNil())
-            {
-                return null;
-            }
-            var count = reader.ReadArrayHeader();
-            if (count != 10) throw new InvalidOperationException("Invalid array count");
-
-            var years = reader.ReadInt32();
-            var months = reader.ReadInt32();
-            var weeks = reader.ReadInt32();
-            var days = reader.ReadInt32();
-            var hours = reader.ReadInt64();
-            var minutes = reader.ReadInt64();
-            var seconds = reader.ReadInt64();
-            var milliseconds = reader.ReadInt64();
-            var ticks = reader.ReadInt64();
-            var nano = reader.ReadInt64();
-
-            return new PeriodBuilder()
-            {
-                Years = years,
-                Months = months,
-                Weeks = weeks,
-                Days = days,
-                Hours = hours,
-                Minutes = minutes,
-                Seconds = seconds,
-                Milliseconds = milliseconds,
-                Ticks = ticks,
-                Nanoseconds = nano,
-            }
-            .Build();
         }
 
-        public void Serialize(ref MessagePackWriter writer, Period? value, MessagePackSerializerOptions options)
+        public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, Period? value)
         {
             if (value == null)
             {
-                writer.WriteNil();
+                buffer.WriteNil();
                 return;
             }
 
-            writer.WriteArrayHeader(10);
-            writer.WriteInt32(value.Years);
-            writer.WriteInt32(value.Months);
-            writer.WriteInt32(value.Weeks);
-            writer.WriteInt32(value.Days);
-            writer.WriteInt64(value.Hours);
-            writer.WriteInt64(value.Minutes);
-            writer.WriteInt64(value.Seconds);
-            writer.WriteInt64(value.Milliseconds);
-            writer.WriteInt64(value.Ticks);
-            writer.WriteInt64(value.Nanoseconds);
+            // Fixed width, as v3 wrote it.
+            buffer.WriteArrayHeader(10);
+            buffer.WriteForcedInt32(value.Years);
+            buffer.WriteForcedInt32(value.Months);
+            buffer.WriteForcedInt32(value.Weeks);
+            buffer.WriteForcedInt32(value.Days);
+            buffer.WriteForcedInt64(value.Hours);
+            buffer.WriteForcedInt64(value.Minutes);
+            buffer.WriteForcedInt64(value.Seconds);
+            buffer.WriteForcedInt64(value.Milliseconds);
+            buffer.WriteForcedInt64(value.Ticks);
+            buffer.WriteForcedInt64(value.Nanoseconds);
+        }
+
+        public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref Period? value)
+        {
+            if (buffer.TryReadNil())
+            {
+                value = null;
+                return;
+            }
+
+            var count = buffer.ReadArrayHeader(ref state);
+            if (count != 10)
+                throw new MessagePackSerializationException("Invalid array count");
+
+            value = new PeriodBuilder()
+            {
+                Years = buffer.ReadInt32(),
+                Months = buffer.ReadInt32(),
+                Weeks = buffer.ReadInt32(),
+                Days = buffer.ReadInt32(),
+                Hours = buffer.ReadInt64(),
+                Minutes = buffer.ReadInt64(),
+                Seconds = buffer.ReadInt64(),
+                Milliseconds = buffer.ReadInt64(),
+                Ticks = buffer.ReadInt64(),
+                Nanoseconds = buffer.ReadInt64(),
+            }
+            .Build();
         }
     }
 }

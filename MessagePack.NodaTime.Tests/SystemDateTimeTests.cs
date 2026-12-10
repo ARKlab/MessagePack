@@ -1,7 +1,6 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
 // license information. 
-using MessagePack.NodaTime.Tests.Helpers;
 using NodaTime;
 
 namespace MessagePack.NodaTime.Tests
@@ -14,8 +13,8 @@ namespace MessagePack.NodaTime.Tests
             DateTime dt = new DateTime(2000, 1, 1, 1, 22, 33);
             LocalDateTime ldt = LocalDateTime.FromDateTime(dt);
 
-            var localDateTimeBinary = MessagePackSerializer.Serialize(ldt);
-            var resultDateTime = MessagePackSerializer.Deserialize<DateTime>(localDateTimeBinary);
+            var localDateTimeBinary = MessagePackSerializer.Serialize(ldt, TestOptions.Options);
+            var resultDateTime = MessagePackSerializer.Deserialize<DateTime>(localDateTimeBinary, TestOptions.Options);
 
             await Assert.That(resultDateTime).IsEqualTo(dt);
         }
@@ -26,8 +25,8 @@ namespace MessagePack.NodaTime.Tests
             var ldt = new LocalDateTime(2018, 5, 15, 0, 0);
             var dt = DateTime.SpecifyKind(ldt.ToDateTimeUnspecified(), DateTimeKind.Utc);
 
-            var bin = MessagePackSerializer.Serialize(dt);
-            var res = MessagePackSerializer.Deserialize<LocalDateTime>(bin);
+            var bin = MessagePackSerializer.Serialize(dt, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<LocalDateTime>(bin, TestOptions.Options);
 
             await Assert.That(res).IsEqualTo(ldt);
         }
@@ -37,8 +36,8 @@ namespace MessagePack.NodaTime.Tests
         {
             LocalDateTime ldt = new LocalDateTime(2016, 08, 21, 0, 0, 0, 0);
 
-            var bin = MessagePackSerializer.Serialize(ldt);
-            var res = MessagePackSerializer.Deserialize<LocalDate>(bin);
+            var bin = MessagePackSerializer.Serialize(ldt, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<LocalDate>(bin, TestOptions.Options);
 
             await Assert.That(res).IsEqualTo(ldt.Date);
         }
@@ -48,8 +47,8 @@ namespace MessagePack.NodaTime.Tests
         {
             LocalDateTime ldt = new LocalDateTime(2016, 08, 21, 0, 0, 0, 0).PlusNanoseconds(100);
 
-            var bin = MessagePackSerializer.Serialize(ldt);
-            await Assert.That(() => MessagePackSerializer.Deserialize<LocalDate>(bin))
+            var bin = MessagePackSerializer.Serialize(ldt, TestOptions.Options);
+            await Assert.That(() => MessagePackSerializer.Deserialize<LocalDate>(bin, TestOptions.Options))
                 .ThrowsExactly<MessagePack.MessagePackSerializationException>();
         }
 
@@ -58,8 +57,8 @@ namespace MessagePack.NodaTime.Tests
         {
             DateTime dt = new DateTime(1986, 12, 11, 0, 0, 0);
 
-            var bin = MessagePackSerializer.Serialize(dt);
-            var res = MessagePackSerializer.Deserialize<LocalDate>(bin);
+            var bin = MessagePackSerializer.Serialize(dt, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<LocalDate>(bin, TestOptions.Options);
 
             await Assert.That(res.ToDateTimeUnspecified()).IsEqualTo(dt.Date);
         }
@@ -71,8 +70,8 @@ namespace MessagePack.NodaTime.Tests
 
             LocalDateTime ldt = LocalDateTime.FromDateTime(new DateTime(2000, 1, 1));
 
-            var bin = MessagePackSerializer.Serialize(ld);
-            var res = MessagePackSerializer.Deserialize<LocalDateTime>(bin);
+            var bin = MessagePackSerializer.Serialize(ld, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<LocalDateTime>(bin, TestOptions.Options);
 
             await Assert.That(res).IsEqualTo(ldt);
         }
@@ -82,8 +81,9 @@ namespace MessagePack.NodaTime.Tests
         {
             DateTime dt = new DateTime(2000, 1, 1, 0, 0, 1);
 
-            await TestTools.ThrowsInner<InvalidOperationException>(() =>
-            (MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(dt)))).ConfigureAwait(false);
+            await Assert.That(() =>
+            MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(dt, TestOptions.Options), TestOptions.Options))
+            .ThrowsExactly<MessagePackSerializationException>().WithMessageContaining("should not contain time part", StringComparison.Ordinal);
         }
 
         [Test]
@@ -91,8 +91,9 @@ namespace MessagePack.NodaTime.Tests
         {
             LocalDateTime ldt = new LocalDateTime(2000, 1, 1, 0, 0, 0, 1);
 
-            await TestTools.ThrowsInner<InvalidOperationException>(() =>
-            (MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(ldt)))).ConfigureAwait(false);
+            await Assert.That(() =>
+            MessagePackSerializer.Deserialize<LocalDate>(MessagePackSerializer.Serialize(ldt, TestOptions.Options), TestOptions.Options))
+            .ThrowsExactly<MessagePackSerializationException>().WithMessageContaining("should not contain time part", StringComparison.Ordinal);
         }
 
         [Test]
@@ -102,8 +103,8 @@ namespace MessagePack.NodaTime.Tests
             var ldt = new LocalDateTime(2018, 5, 15, 0, 0, 0);
             var dt = new DateTime(2018, 5, 15, 0, 0, 0);
 
-            var bin = MessagePackSerializer.Serialize(dt);
-            var res = MessagePackSerializer.Deserialize<LocalDateTime>(bin);
+            var bin = MessagePackSerializer.Serialize(dt, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<LocalDateTime>(bin, TestOptions.Options);
 
             await Assert.That(res).IsEqualTo(ldt);
         }

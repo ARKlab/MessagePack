@@ -1,41 +1,48 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
-// license information. 
-using MessagePack.Formatters;
+// license information.
 using NodaTime;
+
+// The timestamp and string writes are this library's own wire format, which must not follow
+// the resolver's DateTime or string configuration.
+#pragma warning disable MsgPack104
 
 namespace MessagePack.NodaTime
 {
-    public sealed class ZonedDateTimeMessagePackFormatter : IMessagePackFormatter<ZonedDateTime>
+    public sealed partial class ZonedDateTimeMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, ZonedDateTime>
     {
-        public static readonly ZonedDateTimeMessagePackFormatter Instance = new ZonedDateTimeMessagePackFormatter();
-
-        public ZonedDateTime Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+        public void Initialize(MessagePackFormatterResolver resolver)
         {
-            var count = reader.ReadArrayHeader();
-            if (count != 3) 
-                throw new InvalidOperationException("Invalid array count");
-
-            var dt = LocalDateTimeAsDateTimeMessagePackFormatter.Instance.Deserialize(ref reader, options);
-            var off = OffsetMessagePackFormatter.Instance.Deserialize(ref reader, options);
-            var zoneId = reader.ReadString();
-            if (zoneId == null)
-                throw new InvalidOperationException("ZoneId, 3rd member of array, cannot be null");
-
-            return new ZonedDateTime(dt, DateTimeZoneProviders.Tzdb[zoneId], off);
         }
 
-        public void Serialize(ref MessagePackWriter writer, ZonedDateTime value, MessagePackSerializerOptions options)
+        public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, ZonedDateTime value)
         {
-            var dt = value.LocalDateTime;
-            var off = value.Offset;
-            var zoneId = value.Zone.Id;
+            buffer.WriteArrayHeader(3);
+            buffer.WriteTimestamp(DateTime.SpecifyKind(value.LocalDateTime.ToDateTimeUnspecified(), DateTimeKind.Utc));
+            buffer.WriteForcedInt32(value.Offset.Seconds);
+            buffer.WriteString(value.Zone.Id);
+        }
 
-            writer.WriteArrayHeader(3);
-            LocalDateTimeAsDateTimeMessagePackFormatter.Instance.Serialize(ref writer, dt, options);
-            OffsetMessagePackFormatter.Instance.Serialize(ref writer, off, options);
-            writer.Write(zoneId);
+        public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref ZonedDateTime value)
+        {
+            var count = buffer.ReadArrayHeader(ref state);
+            if (count != 3)
+                throw new MessagePackSerializationException("Invalid array count");
+
+            var dt = LocalDateTime.FromDateTime(buffer.ReadTimestamp());
+            var seconds = buffer.ReadInt32();
+            var zoneId = buffer.ReadString()
+                ?? throw new MessagePackSerializationException("ZoneId, 3rd member of array, cannot be null");
+
+            try
+            {
+                value = new ZonedDateTime(dt, DateTimeZoneProviders.Tzdb[zoneId], Offset.FromSeconds(seconds));
+            }
+            catch (Exception ex) when (ex is ArgumentException or global::NodaTime.TimeZones.DateTimeZoneNotFoundException)
+            {
+                // The message of the inner exception may contain the zone id from the payload.
+                throw new MessagePackSerializationException("Invalid ZonedDateTime: unknown zone, or offset not valid for the zone", ex);
+            }
         }
     }
-
 }

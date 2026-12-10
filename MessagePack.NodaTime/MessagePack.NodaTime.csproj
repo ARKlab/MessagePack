@@ -5,16 +5,13 @@
 		<Title>MessagePack.NodaTime</Title>
 		<Description>This library adds support for NodaTime types to MessagePack C#.</Description>
 
-		<PackageReleaseNotes>
-			chore: update base libraries
-			feat: add support for nullable
-		</PackageReleaseNotes>
+		<PackageReleaseNotes>Requires MessagePack 4. See https://github.com/ARKlab/MessagePack/blob/master/CHANGELOG.md</PackageReleaseNotes>
 
 		<PackageTags>MessagePack;MsgPack;NodaTime;Serialize;Serialization;Ark;C#;Formatter;Resolver;DateTime;Visual Studio;.NET;Framework</PackageTags>
 	</PropertyGroup>
 	
 	<ItemGroup>
-		<PackageReference Include="MessagePack" Version="3.1.12" />
+		<PackageReference Include="MessagePack" Version="4.0.0" />
 		<PackageReference Include="NodaTime" Version="3.3.7" />
 	</ItemGroup>
 

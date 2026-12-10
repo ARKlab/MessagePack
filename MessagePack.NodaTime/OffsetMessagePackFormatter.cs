@@ -1,24 +1,33 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
-// license information. 
-using MessagePack.Formatters;
+// license information.
 using NodaTime;
 
 namespace MessagePack.NodaTime
 {
-    public sealed class OffsetMessagePackFormatter : IMessagePackFormatter<Offset>
+    public sealed partial class OffsetMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, Offset>
     {
-        public static readonly OffsetMessagePackFormatter Instance = new OffsetMessagePackFormatter();
-
-        public Offset Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+        public void Initialize(MessagePackFormatterResolver resolver)
         {
-            var seconds = reader.ReadInt32();
-            return Offset.FromSeconds(seconds);
         }
 
-        public void Serialize(ref MessagePackWriter writer, Offset value, MessagePackSerializerOptions options)
+        public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, Offset value)
         {
-            writer.WriteInt32(value.Seconds);
+            // Fixed width, as v3 wrote it.
+            buffer.WriteForcedInt32(value.Seconds);
+        }
+
+        public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref Offset value)
+        {
+            var seconds = buffer.ReadInt32();
+            try
+            {
+                value = Offset.FromSeconds(seconds);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new MessagePackSerializationException($"Invalid Offset of {seconds} seconds", ex);
+            }
         }
     }
 }

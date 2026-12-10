@@ -6,6 +6,15 @@ using NodaTime;
 // These tests use local wall-clock time on purpose.
 #pragma warning disable RS0030
 
+// NodatimeFormatterFactory serves these at run time, which the source generator cannot see.
+[assembly: MessagePack.MessagePackKnownType(typeof(NodaTime.Instant))]
+[assembly: MessagePack.MessagePackKnownType(typeof(NodaTime.LocalDate))]
+[assembly: MessagePack.MessagePackKnownType(typeof(NodaTime.LocalDateTime))]
+[assembly: MessagePack.MessagePackKnownType(typeof(NodaTime.OffsetDateTime))]
+[assembly: MessagePack.MessagePackKnownType(typeof(NodaTime.ZonedDateTime))]
+[assembly: MessagePack.MessagePackKnownType(typeof(NodaTime.Period))]
+[assembly: MessagePack.MessagePackKnownType(typeof(NodaTime.Duration))]
+
 namespace MessagePack.NodaTime.Tests
 {
     [MessagePackObject]
@@ -39,8 +48,8 @@ namespace MessagePack.NodaTime.Tests
         public async Task Roundtrip()
         {
             var o = new MyClass { LocalDateTime = LocalDateTime.FromDateTime(DateTime.Now) };
-            var bin = MessagePackSerializer.Serialize(o);
-            var res = MessagePackSerializer.Deserialize<MyClass>(bin);
+            var bin = MessagePackSerializer.Serialize(o, TestOptions.Options);
+            var res = MessagePackSerializer.Deserialize<MyClass>(bin, TestOptions.Options);
 
             await Assert.That(res).IsEqualTo(o);
         }

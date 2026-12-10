@@ -1,36 +1,43 @@
 ﻿// Copyright (c) ARK LTD. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for
-// license information. 
-using MessagePack.Formatters;
+// license information.
 using NodaTime;
+
+// The timestamp and string writes are this library's own wire format, which must not follow
+// the resolver's DateTime or string configuration.
+#pragma warning disable MsgPack104
 
 namespace MessagePack.NodaTime
 {
-    public sealed class OffsetDateTimeMessagePackFormatter : IMessagePackFormatter<OffsetDateTime>
+    public sealed partial class OffsetDateTimeMessagePackFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, OffsetDateTime>
     {
-        public static readonly OffsetDateTimeMessagePackFormatter Instance = new OffsetDateTimeMessagePackFormatter();
-        
-        public OffsetDateTime Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+        public void Initialize(MessagePackFormatterResolver resolver)
         {
-            var count = reader.ReadArrayHeader();
-            
-            if (count != 2) 
-                throw new InvalidOperationException("Invalid array count");
-
-            var dt = LocalDateTimeAsDateTimeMessagePackFormatter.Instance.Deserialize(ref reader, options);
-            var off = OffsetMessagePackFormatter.Instance.Deserialize(ref reader, options);
-
-            return new OffsetDateTime(dt, off);
         }
 
-        public void Serialize(ref MessagePackWriter writer, OffsetDateTime value, MessagePackSerializerOptions options)
+        public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, OffsetDateTime value)
         {
-            var dt = value.LocalDateTime;
-            var off = value.Offset;
+            buffer.WriteArrayHeader(2);
+            buffer.WriteTimestamp(DateTime.SpecifyKind(value.LocalDateTime.ToDateTimeUnspecified(), DateTimeKind.Utc));
+            buffer.WriteForcedInt32(value.Offset.Seconds);
+        }
 
-            writer.WriteArrayHeader(2);
-            LocalDateTimeAsDateTimeMessagePackFormatter.Instance.Serialize(ref writer, dt, options);
-            OffsetMessagePackFormatter.Instance.Serialize(ref writer, off, options);
+        public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref OffsetDateTime value)
+        {
+            var count = buffer.ReadArrayHeader(ref state);
+            if (count != 2)
+                throw new MessagePackSerializationException("Invalid array count");
+
+            var dt = LocalDateTime.FromDateTime(buffer.ReadTimestamp());
+            var seconds = buffer.ReadInt32();
+            try
+            {
+                value = new OffsetDateTime(dt, Offset.FromSeconds(seconds));
+            }
+            catch (ArgumentException ex)
+            {
+                throw new MessagePackSerializationException($"Invalid Offset of {seconds} seconds", ex);
+            }
         }
     }
 }
