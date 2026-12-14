@@ -13,6 +13,6 @@
     <ProjectReference Include="..\MessagePack.NodaTime\MessagePack.NodaTime.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="TUnit" Version="1.90.6" />
+    <PackageReference Include="TUnit" Version="1.91.0" />
   </ItemGroup>
 </Project>
