@@ -133,15 +133,15 @@
       },
       "TUnit": {
         "type": "Direct",
-        "requested": "[1.91.2, )",
-        "resolved": "1.91.2",
-        "contentHash": "wwDvl8T0asPvv7svbHpJW9cCeQV+THQFcRbHKFO2syts2nKQBM4fs70zLREqt2U+K+tf+Q99HEWMg1dhfhEo2w==",
+        "requested": "[1.92.1, )",
+        "resolved": "1.92.1",
+        "contentHash": "EV6Cuf3GfzZrqO9gfDGD7o1g6zjUG/XG9+tzI/xcReATYLZXGRR83d6Ur9sXbqUU5Vvm0isoBwh5PHbd76ZI6Q==",
         "dependencies": {
           "Microsoft.Testing.Extensions.CodeCoverage": "18.12.0",
           "Microsoft.Testing.Extensions.Telemetry": "2.5.3",
           "Microsoft.Testing.Extensions.TrxReport": "2.5.3",
-          "TUnit.Assertions": "1.91.2",
-          "TUnit.Engine": "1.91.2"
+          "TUnit.Assertions": "1.92.1",
+          "TUnit.Engine": "1.92.1"
         }
       },
       "MessagePack": {
@@ -250,23 +250,23 @@
       },
       "TUnit.Assertions": {
         "type": "Transitive",
-        "resolved": "1.91.2",
-        "contentHash": "uleYX2BGZhHPlQgPsd0tTVpZBWKv9sTU3Za/xZLwN5RL89wkWVdWJz8uqXCR4HDK76lR86NygqEMY9vePrzOEw=="
+        "resolved": "1.92.1",
+        "contentHash": "0RT9HACmlAzmfF0HuY7btVwnB4fYHR70+SgO/avt5Fkw1fUi5dpu/LSQNrCTveOZ0l7Jc1w0gX0GqaZ3dx0xRg=="
       },
       "TUnit.Core": {
         "type": "Transitive",
-        "resolved": "1.91.2",
-        "contentHash": "ebWS8yEO8qn+qWRBPPxSLFeOSvY8U5rqkEg2UzX7gA7JqUASrQ3kLPQ3IVVEmCzwGI3Ai95r3e7arj9ucSjHkQ=="
+        "resolved": "1.92.1",
+        "contentHash": "KeglDWQ2nhkEgf3mmdKOlJw/nzsN+RPJgy2twphV+u45PPHhlC0kBUiri50bFBIUuMfDfPN/UQJx9YlwfJ3ClQ=="
       },
       "TUnit.Engine": {
         "type": "Transitive",
-        "resolved": "1.91.2",
-        "contentHash": "TqHI2r2KNiia/Q6mCxQoILvQCnAEBKzD1x+Cgk+WPAPGJzi1jqO22fx2tEUzCo05l3knjSZQ5UNP3/JdUyd4Ew==",
+        "resolved": "1.92.1",
+        "contentHash": "jGwC3ND4O7BSg53XkAYxOrC09THiJGzRAV7N6Dr3zrbfU/5EpqPPEfiGY4AkV4jK7VY6ESABWISvzKWpr8bkig==",
         "dependencies": {
           "Microsoft.Testing.Extensions.TrxReport.Abstractions": "2.5.3",
           "Microsoft.Testing.Platform": "2.5.3",
           "Microsoft.Testing.Platform.MSBuild": "2.5.3",
-          "TUnit.Core": "1.91.2"
+          "TUnit.Core": "1.92.1"
         }
       },
       "messagepack.nodatime": {
