@@ -4,9 +4,9 @@
     "net10.0": {
       "Ark.Tools.Build": {
         "type": "Direct",
-        "requested": "[7.2.0, )",
-        "resolved": "7.2.0",
-        "contentHash": "qaCkhc7KOS2wCXW0nk1ZNaN72ultP1UJpkgUGgygkQ0BjnxthH/kfKG5MBd/luRoh/orf1qwZatyJzpERaD/eA=="
+        "requested": "[7.3.0, )",
+        "resolved": "7.3.0",
+        "contentHash": "LR1ud0YDfY0l/2MBDZrB/WK9Go8sChR0fKORBGn7TwJfJ/jXddtiV0G8e821TIN7SZnZN84fNTpyH45Fi2tZFg=="
       },
       "ErrorProne.NET.CoreAnalyzers": {
         "type": "Direct",
@@ -16,9 +16,9 @@
       },
       "Meziantou.Analyzer": {
         "type": "Direct",
-        "requested": "[3.0.344, )",
-        "resolved": "3.0.344",
-        "contentHash": "SoujFQ4sDV+tx0NzVKq6mfjpguPJHySmylKoSJvh/FlHc38Dd4R43a9kNF1zH8inxtB40pzkbgUuk5Sk2l3PWA=="
+        "requested": "[3.0.358, )",
+        "resolved": "3.0.358",
+        "contentHash": "pq9MYKWHnFsV3qX7/jBMbKVqyoPrJA7OcFcWoo6WSKj5cO04F9tB0KV0iemm65PsIcuH9Ljilwi9l7yFkEFhFw=="
       },
       "Microsoft.CodeAnalysis.BannedApiAnalyzers": {
         "type": "Direct",
@@ -146,8 +146,8 @@
       },
       "MessagePack": {
         "type": "Transitive",
-        "resolved": "4.1.1",
-        "contentHash": "K3Nf2mwp+yeFfZpmKrCMiJqrdMIUGrIxp0HwzO7JOfkWz4uxel4A3cczaZP5VOUUFVxmKyfOiwCzaQwQqEl5kw==",
+        "resolved": "4.1.2",
+        "contentHash": "8CsjMfy56ivujRm3bhJAZGHfDQOXRthGdKfq/ZmKLXOCK+qXUGwdZTvTwLknkDkZy6ux2j3iGZdtFjM8v0bYQA==",
         "dependencies": {
           "SerializerFoundation": "1.4.2"
         }
@@ -272,7 +272,7 @@
       "messagepack.nodatime": {
         "type": "Project",
         "dependencies": {
-          "MessagePack": "[4.1.1, )",
+          "MessagePack": "[4.1.2, )",
           "NodaTime": "[3.3.7, )"
         }
       }
