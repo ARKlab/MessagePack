@@ -4,7 +4,7 @@
     "rollForward": "latestFeature"
   },
   "msbuild-sdks": {
-    "Ark.Tools.Sdk": "7.2.0"
+    "Ark.Tools.Sdk": "7.3.0"
   },
   "test": {
     "runner": "Microsoft.Testing.Platform"
