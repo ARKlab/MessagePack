@@ -12,7 +12,7 @@
 	
 	<ItemGroup>
 		<PackageReference Include="MessagePack" Version="4.1.2" />
-		<PackageReference Include="NodaTime" Version="3.3.7" />
+		<PackageReference Include="NodaTime" Version="3.3.9" />
 	</ItemGroup>
 
 </Project>
